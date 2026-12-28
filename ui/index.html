@@ -1,0 +1,152 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>BatchCapture</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTQiIGZpbGw9IiMwYjZlNjkiLz48cGF0aCBkPSJNMTUgMjV2LTZhNCA0IDAgMCAxIDQtNGg2TTM5IDE1aDZhNCA0IDAgMCAxIDQgNHY2TTQ5IDM5djZhNCA0IDAgMCAxLTQgNGgtNk0yNSA0OWgtNmE0IDQgMCAwIDEtNC00di02IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iOS41IiBmaWxsPSIjZmY2YjU3Ii8+PC9zdmc+Cg==">
+<style>
+:root{color-scheme:light dark;--bg:#f4f5f6;--fg:#1b1f23;--mut:#5c666f;--line:#cfd5da;--card:#fff;--acc:#0b6e69;--on:#fff;--bad:#b3261e;--ok:#1d6b34}
+@media(prefers-color-scheme:dark){:root{--bg:#15181b;--fg:#e8ebed;--mut:#9aa4ad;--line:#38414a;--card:#1e2327;--acc:#4fc1b8;--on:#0c1413;--bad:#ff9b92;--ok:#7fd498}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:28px 20px 48px}h1{font-size:20px;margin:0 0 20px;font-weight:600}
+label{display:block;font-weight:600;margin:18px 0 6px}
+input,select,button{font:inherit;height:40px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit;padding:0 12px;width:100%}
+.row{display:flex;gap:8px}.row button{width:auto;white-space:nowrap}
+button{cursor:pointer;font-weight:600}button.p{background:var(--acc);color:var(--on);border-color:var(--acc)}
+button:disabled,input:disabled,select:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+textarea{font:inherit;width:100%;min-height:92px;resize:vertical;border:1px solid var(--line);border-radius:6px;background:var(--card);color:inherit;padding:9px 12px;white-space:pre;overflow-x:auto}
+.act{margin-top:12px;display:flex;gap:8px}.act button{flex:1}.gap{margin-top:24px}
+.opts{display:grid;grid-template-columns:2fr 1.3fr 1fr;gap:0 12px}
+#list{border:1px solid var(--line);border-radius:6px;background:var(--card);max-height:420px;overflow:auto}
+#list:empty::after{content:"No videos yet";display:block;padding:12px 14px;color:var(--mut)}
+#list h2{font-size:13px;margin:0;padding:9px 14px;color:var(--mut);background:var(--bg);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#list label{margin:0;font-weight:400;display:grid;grid-template-columns:18px 1fr auto;gap:2px 10px;padding:9px 14px;border-bottom:1px solid var(--line);align-items:center;cursor:pointer}
+#list label:last-child{border-bottom:0}#list input{width:16px;height:16px;margin:0;accent-color:var(--acc)}
+#list .n{overflow-wrap:anywhere}#list .d{color:var(--mut);font-variant-numeric:tabular-nums}#list small{grid-column:2/4;overflow-wrap:anywhere}
+.done small{color:var(--ok)}.problem small{color:var(--bad)}.recording small{color:var(--acc);font-weight:600}.queued small{color:var(--mut)}
+.head{display:flex;align-items:baseline;gap:12px;margin:18px 0 6px}.head b{flex:1}.head button{width:auto;height:28px;padding:0 10px;font-size:13px}
+@media(max-width:560px){.opts{grid-template-columns:1fr}.act{flex-wrap:wrap}}
+.mode{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:20px}.mode button{border:0;border-radius:0;flex:1}.mode button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.nums{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.nums label{margin:0 0 4px;font-size:13px;font-weight:400;color:var(--mut)}.nums input{padding:0 8px}
+#list.area input{visibility:hidden}#list.area label{cursor:default;grid-template-columns:0 1fr auto;gap:2px 0}
+@media(max-width:560px){.nums{grid-template-columns:repeat(3,1fr)}}
+.steps{list-style:none;counter-reset:s;display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 18px;padding:0}.steps li{counter-increment:s}.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:var(--acc);color:var(--on);font-size:13px;font-weight:600}
+[hidden]{display:none!important}
+#msg{margin-top:20px;padding:12px 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);overflow-wrap:anywhere;white-space:pre-line}
+#msg.err{color:var(--bad);border-color:currentColor}#msg.ok{color:var(--ok);border-color:currentColor}
+</style>
+<main><h1><img alt="" width="28" height="28" style="vertical-align:-7px;margin-right:10px" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTQiIGZpbGw9IiMwYjZlNjkiLz48cGF0aCBkPSJNMTUgMjV2LTZhNCA0IDAgMCAxIDQtNGg2TTM5IDE1aDZhNCA0IDAgMCAxIDQgNHY2TTQ5IDM5djZhNCA0IDAgMCAxLTQgNGgtNk0yNSA0OWgtNmE0IDQgMCAwIDEtNC00di02IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iOS41IiBmaWxsPSIjZmY2YjU3Ii8+PC9zdmc+Cg==">BatchCapture</h1>
+<div class="mode" role="group" aria-label="Mode"><button id="mP" aria-pressed="true">Find videos</button><button id="mA" aria-pressed="false">Coordinates</button></div>
+<ol class="steps" id="hP"><li>Paste links</li><li>Find videos</li><li>Tick, then Record</li></ol>
+<ol class="steps" id="hA" hidden><li>Paste links, one per video</li><li>Set area</li><li>Record</li></ol>
+<label for="links" style="margin-top:0">Page links, one per line</label>
+<textarea id="links" spellcheck="false" placeholder="https://"></textarea>
+<div class="act"><button id="open">Sign in (if needed)</button><button id="set" hidden>Set area</button><button id="scan">Find videos</button></div>
+<div class="head"><b id="sum">Videos</b><button id="all">Tick all</button><button id="none">Untick all</button></div>
+<div id="list"></div>
+<div id="areaBox" hidden><div class="head"><b>Area, in page pixels</b></div><div class="nums"><div><label for="bx">Left</label><input id="bx"></div><div><label for="by">Top</label><input id="by"></div><div><label for="bw">Width</label><input id="bw"></div><div><label for="bh">Height</label><input id="bh"></div><div><label for="bpx">Play X</label><input id="bpx"></div><div><label for="bpy">Play Y</label><input id="bpy"></div></div></div>
+<div class="opts"><div><label for="dir">Save to</label><input id="dir" spellcheck="false"></div>
+<div><label for="q">Quality</label><select id="q"><option value="high">1080p, 30 fps</option><option value="standard">1080p, 15 fps</option><option value="720p30" selected>720p, 30 fps</option><option value="small">720p, 15 fps</option></select></div>
+<div><label for="max">Stop each at</label><input id="max" placeholder="h:mm:ss"></div></div>
+<div class="act gap"><button id="rec" class="p">Record</button><button id="cont" class="p" hidden>Continue</button><button id="skip">Skip video</button><button id="stop">Stop</button></div>
+<div class="act"><button id="folder">Open folder</button><button id="conv">Convert old WebM files</button></div>
+<div id="msg" role="status">Ready.</div></main>
+<script>
+const K = new URLSearchParams(location.search).get("k"), $ = id => document.getElementById(id);
+const api = async (p, b) => { const r = await fetch("/api/" + p, { method: "POST", headers: { "X-Key": K }, body: JSON.stringify(b || {}) }); return r.json() };
+const fmt = s => { s = Math.round(s); const h = s / 3600 | 0, m = (s % 3600) / 60 | 0, x = String(s % 60).padStart(2, "0"); return h ? h + ":" + String(m).padStart(2, "0") + ":" + x : m + ":" + x };
+let mode = "p", boxKey = "", listKey = "", S = {}, local = "", ticked = new Set(), rows = [];
+const parseMax = t => { t = t.trim(); if (!t) return 0; if (!/^\d+(:[0-5]?\d){1,2}$/.test(t)) return -1; return t.split(":").reduce((a, x) => a * 60 + +x, 0) || -1 };
+const links = () => [...new Set($("links").value.split(/\s+/).filter(Boolean))];
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e };
+function build(vs) {
+  ticked = new Set([...ticked].filter(k => vs.some(v => v.src === k))); rows = []; $("list").replaceChildren(); let last = null;
+  for (const v of vs) {
+    if (mode === "p" && v.link !== last) { $("list").append(el("h2", "", v.page || v.link)); last = v.link }
+    const l = el("label"), c = el("input"); c.type = "checkbox"; c.checked = ticked.has(v.src);
+    c.onchange = () => { c.checked ? ticked.add(v.src) : ticked.delete(v.src); draw() };
+    const s = el("small"); l.append(c, el("span", "n", (v.id + 1) + ". " + (v.title || "Video")), el("span", "d", v.duration ? fmt(v.duration) : ""), s);
+    $("list").append(l); rows.push({ l, c, s });
+  }
+}
+function draw() {
+  const A = mode === "a", vs = (A ? S.area : S.videos) || [], busy = S.busy, k = mode + vs.map(v => v.src).join("|");
+  if (k !== listKey) { listKey = k; build(vs) }
+  const bk = JSON.stringify(S.box); if (S.box && bk !== boxKey) { boxKey = bk; for (const n of ["x", "y", "w", "h", "px", "py"]) $("b" + n).value = S.box[n] }
+  $("list").className = A ? "area" : ""; $("areaBox").hidden = !A; $("hP").hidden = A; $("hA").hidden = !A; $("scan").hidden = A; $("set").hidden = !A; $("all").hidden = $("none").hidden = A;
+  $("mP").setAttribute("aria-pressed", !A); $("mA").setAttribute("aria-pressed", A); $("mP").disabled = $("mA").disabled = $("set").disabled = busy;
+  for (const n of ["x", "y", "w", "h", "px", "py"]) $("b" + n).disabled = busy;
+  const label = { queued: "Queued", recording: S.paused ? "Waiting" : S.recording ? "Recording" : "Preparing" };
+  vs.forEach((v, i) => { rows[i].l.className = v.status; rows[i].s.textContent = v.note || label[v.status] || ""; rows[i].s.hidden = !rows[i].s.textContent; rows[i].c.checked = ticked.has(v.src); rows[i].c.disabled = busy });
+  const t = vs.filter(v => ticked.has(v.src)), len = t.reduce((a, v) => a + v.duration, 0);
+  $("sum").textContent = A ? links().length + (links().length === 1 ? " link" : " links") : vs.length ? t.length + " of " + vs.length + " ticked" + (len ? ", " + fmt(len) + " to record" : "") : "Videos";
+  for (const i of ["links", "open", "scan", "dir", "q", "max", "conv"]) $(i).disabled = busy;
+  for (const i of ["all", "none"]) $(i).disabled = busy || !vs.length;
+  $("rec").disabled = busy || (A ? !links().length || !(+$("bw").value > 0) : !t.length); $("rec").hidden = busy; $("skip").hidden = !S.running; $("stop").hidden = !busy; $("cont").hidden = !S.paused; $("skip").disabled = !S.running; $("stop").disabled = !busy;
+  $("msg").className = local ? "err" : S.level || "";
+  const m = local || (S.recording ? "Recording " + S.current + " of " + S.total + ": " + fmt(S.elapsed) + (S.limit ? " of " + fmt(S.limit) + " max" : "") + (S.duration ? "\nVideo at " + fmt(Math.max(0, S.position)) + " of " + fmt(S.duration) + ", " : "\n") + (S.bytes / 1e6).toFixed(1) + " MB\nSound: " + (S.sound ? "yes" : "none heard yet") : S.message || "Ready.");
+  if ($("msg").textContent !== m) $("msg").textContent = m;
+}
+async function poll() { try { S = await (await fetch("/api/state", { headers: { "X-Key": K } })).json(); if (!$("dir").dataset.set) { $("dir").value = S.defaultDir; $("dir").dataset.set = 1 } draw() } catch { } setTimeout(poll, 400) }
+const act = f => async () => { local = ""; await f(); draw() };
+$("mP").onclick = () => { mode = "p"; local = ""; draw() }; $("mA").onclick = () => { mode = "a"; local = ""; draw() };
+$("set").onclick = act(() => api("setarea", { links: links() }));
+$("open").onclick = act(() => api("open", { links: links() }));
+$("scan").onclick = act(() => api("scan", { links: links() }));
+$("all").onclick = () => { S.videos.forEach(v => ticked.add(v.src)); draw() };
+$("none").onclick = () => { ticked.clear(); draw() };
+$("conv").onclick = act(() => api("convert", { dir: $("dir").value.trim() }));
+$("folder").onclick = act(() => api("folder", { dir: $("dir").value.trim() }));
+for (const [b, p] of [["skip", "skip"], ["stop", "stop"], ["cont", "continue"]]) $(b).onclick = act(() => api(p));
+$("rec").onclick = act(async () => { const m = parseMax($("max").value); if (m < 0) { local = "Enter the stop time as m:ss or h:mm:ss, for example 12:30."; return } if (mode === "a") { const b = {}; for (const n of ["x", "y", "w", "h", "px", "py"]) { b[n] = $("b" + n).value.trim() === "" ? NaN : +$("b" + n).value; if (!(b[n] >= 0)) { local = "Fill in all six area numbers, or press Set area."; return } } b.vw = S.box ? S.box.vw : 0; await api("recordarea", { links: links(), box: b, dir: $("dir").value.trim(), quality: $("q").value, max: m }); return } await api("record", { ids: S.videos.filter(v => ticked.has(v.src)).map(v => v.id), dir: $("dir").value.trim(), quality: $("q").value, max: m }) });
+
+// Capture: called by the app.
+let mr, mime, stream, chain, failed, ac, an, heard, ticker;
+let lastAny = 0;
+const active = () => { lastAny = performance.now(); if (rollAt) lastAct = (performance.now() - rollAt) / 1000 };
+// Cuts the chosen area out of each tab frame and notices whether the picture is still moving.
+async function cropTrack(track, c, maxW, maxH, fps) {
+  const reader = new MediaStreamTrackProcessor({ track }).readable.getReader(), gen = new MediaStreamTrackGenerator({ kind: "video" }), writer = gen.writable.getWriter();
+  const small = new OffscreenCanvas(160, 90).getContext("2d", { willReadFrequently: true });
+  let cv, cx, prev, lastEmit = 0, lastLook = 0, over = false, ready; const first = new Promise(r => ready = r), out = { track: gen };
+  const emit = () => { if (over || !cv) return; lastEmit = performance.now(); const f = new VideoFrame(cv, { timestamp: Math.round(lastEmit * 1000) }); writer.write(f).catch(() => f.close()) };
+  const look = () => { lastLook = performance.now(); small.drawImage(cv, 0, 0, 160, 90); const d = small.getImageData(0, 0, 160, 90).data; if (prev) for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - prev[i]) > 12 || Math.abs(d[i + 1] - prev[i + 1]) > 12 || Math.abs(d[i + 2] - prev[i + 2]) > 12) { active(); break } prev = d };
+  (async () => { for (;;) { const { value: f, done } = await reader.read(); if (done) break;
+    const k = f.displayWidth / c.vw, sw = c.w * k, sh = c.h * k;
+    if (!cv) { const z = Math.min(1, maxW / sw, maxH / sh); out.w = Math.max(2, Math.round(sw * z / 2) * 2); out.h = Math.max(2, Math.round(sh * z / 2) * 2); cv = new OffscreenCanvas(out.w, out.h); cx = cv.getContext("2d", { alpha: false }); cx.imageSmoothingQuality = "high" }
+    cx.drawImage(f, c.x * k, c.y * k, sw, sh, 0, 0, out.w, out.h); f.close(); emit(); if (performance.now() - lastLook > 400) look(); ready() } })().catch(e => { failed = String(e) });
+  const beat = setInterval(() => { if (!cv) return; if (performance.now() - lastEmit > 900) emit(); if (performance.now() - lastLook > 400) look() }, 450);
+  out.kick = emit; out.stop = () => { over = true; clearInterval(beat); reader.cancel().catch(() => {}); writer.close().catch(() => {}) };
+  await Promise.race([first, new Promise((_, r) => setTimeout(() => r(new Error("the tab sent no picture")), 10000))]);
+  return out;
+}
+let cropper = null, lastAct = 0, rollAt = 0;
+window.capStart = async (w, hh, fps, bitrate, crop) => {
+  stream = await navigator.mediaDevices.getDisplayMedia({
+    video: { width: { max: crop ? 3840 : w }, height: { max: crop ? 2160 : hh }, frameRate: { max: fps }, displaySurface: "browser", cursor: "never" },
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 },
+    selfBrowserSurface: "exclude", surfaceSwitching: "exclude"
+  });
+  const v = stream.getVideoTracks()[0], a = stream.getAudioTracks()[0];
+  if (v.getSettings().displaySurface !== "browser" || !a) { stream.getTracks().forEach(t => t.stop()); throw new Error("Pick the video's tab and leave tab audio switched on.") }
+  v.contentHint = "detail";
+  // Prefer H.264 so saving as MP4 afterwards only has to convert the sound.
+  mime = ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1.640028,opus", "video/mp4;codecs=avc1.42E028,opus", "video/webm;codecs=h264,opus", "video/webm;codecs=vp9,opus", "video/webm"].find(m => MediaRecorder.isTypeSupported(m));
+  lastAct = 0; rollAt = 0; let rec = v;
+  if (crop) { cropper = await cropTrack(v, crop, w, hh, fps); rec = cropper.track; rec.contentHint = "detail" }
+  heard = false; ac = new AudioContext(); await ac.resume(); an = ac.createAnalyser(); ac.createMediaStreamSource(new MediaStream([a])).connect(an);
+  const buf = new Float32Array(an.fftSize); ticker = setInterval(() => { an.getFloatTimeDomainData(buf); if (buf.some(x => Math.abs(x) > .002)) { heard = true; active() } }, 200);
+  chain = Promise.resolve(); failed = "";
+  mr = new MediaRecorder(crop ? new MediaStream([rec, a]) : stream, { mimeType: mime, videoBitsPerSecond: bitrate, audioBitsPerSecond: 128000, videoKeyFrameIntervalDuration: 4000 });
+  mr.ondataavailable = e => { if (e.data.size) chain = chain.then(async () => { if (failed) return; const r = await fetch("/api/chunk", { method: "POST", headers: { "X-Key": K }, body: e.data }); if (!r.ok) failed = await r.text() }).catch(e => { failed = String(e) }) };
+  mr.onerror = e => { failed = "Recorder: " + (e.error && e.error.message) };
+  return { mime };
+};
+window.capRoll = () => { heard = false; rollAt = performance.now(); lastAct = 0; mr.start(2000); if (cropper) cropper.kick(); return true };
+window.capState = () => ({ w: stream ? stream.getVideoTracks()[0].getSettings().width : 0, h: stream ? stream.getVideoTracks()[0].getSettings().height : 0, live: !!mr && mr.state === "recording" && stream.getVideoTracks()[0].readyState === "live", failed, heard, active: lastAct, idle: performance.now() - lastAny });
+window.capStop = async () => {
+  if (mr && mr.state !== "inactive") await new Promise(r => { mr.onstop = r; mr.stop() });
+  if (chain) await chain; clearInterval(ticker);
+  const s = cropper ? { width: cropper.w, height: cropper.h } : stream && stream.getVideoTracks()[0].getSettings();
+  if (cropper) cropper.stop(); cropper = null;
+  if (stream) stream.getTracks().forEach(t => t.stop()); if (ac) ac.close();
+  mr = stream = ac = null; return { failed: failed || "", heard: !!heard, w: s && s.width || 0, h: s && s.height || 0 };
+};
+poll();
+</script></html>
